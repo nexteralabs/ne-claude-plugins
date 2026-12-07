@@ -2,13 +2,12 @@
 
 from pathlib import Path
 
-from . import branches, checklist, comments, commits, e2e, hooks, kills, push, sizes
+from . import branches, checklist, comments, commits, e2e, hooks, push, sizes
 from .config import CONFIG_FILE, Config, Rule, project_at
 
 ALL_RULES: list[Rule] = [
     *commits.RULES,
     *branches.RULES,
-    *kills.RULES,
     *push.RULES,
     *checklist.RULES,
     *e2e.RULES,

@@ -11,7 +11,7 @@ from tests.support import TEST_RULES, declare_rules, git, run_gate
 BAD_RULES: list[tuple[str, object, str]] = [
     ("not an object", ["main"], "object"),
     ("an unknown key", {"protected_brnch": "main"}, "protected_brnch"),
-    ("a flag that is a string", {"forbid_blind_kill": "yes"}, "forbid_blind_kill"),
+    ("a flag that is a string", {"forbid_attribution": "yes"}, "forbid_attribution"),
     ("a limit of zero", {"max_file_kb": 0}, "max_file_kb"),
     ("an empty list", {"commit_types": []}, "commit_types"),
     ("a check without a command", {"push_checks": [{"label": "x"}]}, "run"),
@@ -72,8 +72,8 @@ class Repositories(unittest.TestCase):
 
     def test_rules_lists_what_is_on(self) -> None:
         self.assertIn("nothing is checked", run_gate("rules", cwd=self.repo).stdout)
-        declare_rules(self.repo, {"forbid_blind_kill": True})
+        declare_rules(self.repo, {"max_file_kb": 512})
         listing = run_gate("rules", cwd=self.repo).stdout
-        self.assertIn("[on]  forbid_blind_kill", listing)
-        self.assertIn("[off] max_file_kb", listing)
-        self.assertIn("ALLOW_BLIND_KILL=1", listing)
+        self.assertIn("[on]  max_file_kb", listing)
+        self.assertIn("[off] protected_branch", listing)
+        self.assertIn("ALLOW_LARGE_FILE=1", listing)

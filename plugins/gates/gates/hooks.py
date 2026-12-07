@@ -24,7 +24,6 @@ from .commits import (
 from .common import GATE_COMMAND, current_branch, deny, in_service, is_generated, running_services
 from .config import Formatter, Project, Rule, project_at
 from .e2e import e2e_problems
-from .kills import kill_problem
 from .push import push_refusal
 from .shell import git_call, hatches, located_commands
 from .sizes import size_problems
@@ -112,22 +111,6 @@ def title_in(command: str) -> str | None:
     return None
 
 
-def kill_refusal(command: str, start: Path) -> str | None:
-    """Not tied to a repository: the rule follows the one the session works in."""
-    project = project_at(start)
-    if project is None or not project.config.forbid_blind_kill:
-        return None
-    problem = kill_problem(command)
-    if problem is None:
-        return None
-    return (
-        problem + "\n\nKill a PID this session started and wrote down, or "
-        "leave the process alone and use the server that is already up. If "
-        "you genuinely mean to kill by pattern, say so: "
-        "ALLOW_BLIND_KILL=1 <command>"
-    )
-
-
 def unknown_directory_refusal(command: str, start: Path) -> str | None:
     """A gated command after a `cd` the hook cannot follow: its rules cannot be found.
 
@@ -208,7 +191,6 @@ def pr_create_refusal(command: str, start: Path) -> str | None:
 
 # In the git hooks' order: pre-commit, commit-msg, then the PR and the push.
 REFUSALS = (
-    kill_refusal,
     unknown_directory_refusal,
     stale_base_refusal,
     main_commit_refusal,

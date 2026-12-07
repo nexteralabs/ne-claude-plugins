@@ -59,7 +59,6 @@ class Config(NamedTuple):
     conventions: str | None = None
     forbid_attribution: bool = False
     max_file_kb: int | None = None
-    forbid_blind_kill: bool = False
     push_checks: tuple[Check, ...] = ()
     checklist: tuple[Step, ...] = ()
     e2e: E2E | None = None
@@ -171,7 +170,6 @@ CONFIG = record(
         "conventions": text,
         "forbid_attribution": flag,
         "max_file_kb": count,
-        "forbid_blind_kill": flag,
         "push_checks": listing(CHECK),
         "checklist": listing(STEP),
         "e2e": E2E_RUN,
