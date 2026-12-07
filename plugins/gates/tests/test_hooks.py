@@ -58,7 +58,7 @@ class PluginHooks(unittest.TestCase):
         (hook,) = entry["hooks"]
         self.assertEqual(entry["matcher"], "Bash")
         self.assertTrue(
-            hook["command"].endswith("${CLAUDE_PLUGIN_ROOT}/gate.py pretooluse"), hook["command"]
+            hook["command"].endswith('"${CLAUDE_PLUGIN_ROOT}/gate.py" pretooluse'), hook["command"]
         )
         self.assertGreater(hook["timeout"], push.CHECKS_BUDGET_SECONDS)
 

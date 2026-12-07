@@ -35,9 +35,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 WORKFLOW = Path(__file__).resolve().parent
-SELF_TEST = (
-    f"{Path(sys.executable).name} -m unittest discover -s {WORKFLOW / 'tests'} -t {WORKFLOW}"
-)
+SELF_TEST = f"{sys.executable} -m unittest discover -s {WORKFLOW / 'tests'} -t {WORKFLOW}"
 # In front of a command, as `gates.shell.hatches` reads it: not quoted inside another.
 BROKEN_GATE_HATCH = re.compile(
     r"(?:^|[;&|(]\s*|\n\s*)(?:[A-Za-z_]\w*=\S*\s+)*ALLOW_BROKEN_GATE=1\s"

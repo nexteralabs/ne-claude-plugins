@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "uv run --no-project --quiet --python '>=3.10' ${CLAUDE_PLUGIN_ROOT}/gate.py pretooluse",
+            "command": "uv run --no-project --quiet --python '>=3.10' \"${CLAUDE_PLUGIN_ROOT}/gate.py\" pretooluse",
             "timeout": 300
           }
         ],
