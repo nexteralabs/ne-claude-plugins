@@ -8,9 +8,9 @@ this file is the command line the places that can refuse call:
   - the Claude Code `PreToolUse` hook, before each Bash command
   - git hooks, where a repository wires them in
 
-Which rules apply is each repository's choice, in its own
-`.claude/workflow/gates.json`; a repository without one is not checked.
-Every command is judged by the repository it runs in, wherever this file lives.
+Which rules apply is each person's choice, per repository, in their own
+`~/.claude/gates.json` (or `GATES_CONFIG`); a repository without a section there
+is not checked. Every command is judged by the repository it runs in.
 `gate.py rules` lists them all, with what each refuses and its way out.
 
 Two kinds of rule, deliberately kept apart:

@@ -1,19 +1,25 @@
-"""Each repository's own rules, read from `.claude/workflow/gates.json`.
+"""Each person's rules, per repository, read from their own file, never from the repository.
 
-A repository without that file is not checked at all: every rule is something
-a project chose, at install time, knowing what it refuses. A file that cannot
-be read refuses instead, so that a typo never turns a gate off in silence.
+The file is `~/.claude/gates.json`, or wherever `GATES_CONFIG` points, and holds one
+section per repository, keyed by its path:
+
+    {"repositories": {"~/Projects/app": {"protected_branch": "main"}}}
+
+A repository without a section is not checked at all: every rule is something
+a person chose, knowing what it refuses. A section that cannot be read refuses
+instead, so that a typo never turns a gate off in silence.
 """
 
+import hashlib
 import json
+import os
 import subprocess
 from collections.abc import Callable
 from functools import cache
 from pathlib import Path
 from typing import Any, NamedTuple
 
-CONFIG_FILE = Path(".claude") / "workflow" / "gates.json"
-STATE_DIR = Path(".claude") / "workflow" / "state"
+DEFAULT_FILE = Path("~") / ".claude" / "gates.json"
 
 
 class ConfigError(Exception):
@@ -66,14 +72,18 @@ class Rule(NamedTuple):
 
 
 class Project(NamedTuple):
-    """A repository that declares rules: its root, and the rules."""
+    """A repository with a section: its root, the rules, and the path the section names."""
 
     root: Path
     config: Config
+    declared: Path | None = None
 
     @property
     def state(self) -> Path:
-        return self.root / STATE_DIR
+        """Where the gates keep their notes on it: beside the personal file, never inside it."""
+        named = self.declared or self.root
+        digest = hashlib.sha256(str(named).encode()).hexdigest()[:8]
+        return personal_file().parent / "gates" / "state" / f"{named.name}-{digest}"
 
 
 Converter = Callable[[Any, str], Any]
@@ -164,38 +174,88 @@ CONFIG = record(
 )
 
 
-def parse_config(raw: object) -> Config:
-    config: Config = CONFIG(raw, "gates.json")
+def parse_config(raw: object, where: str = "gates.json") -> Config:
+    config: Config = CONFIG(raw, where)
     if config.fresh_base and config.protected_branch is None:
-        raise ConfigError("`fresh_base` compares with `origin/<protected_branch>`: set that too.")
+        raise ConfigError(
+            f"`{where}.fresh_base` compares with `origin/<protected_branch>`: set that too."
+        )
     return config
 
 
-@cache
-def load_config(root: Path) -> Config | None:
-    """The rules `root` declares, or None when it declares none."""
-    path = root / CONFIG_FILE
+def personal_file() -> Path:
+    return Path(os.environ.get("GATES_CONFIG") or DEFAULT_FILE).expanduser()
+
+
+def sections() -> dict[Path, tuple[str, object]]:
+    """Every section of the personal file, by the repository path it names, still unparsed.
+
+    Unparsed so that a mistake in one repository's section refuses there, not everywhere.
+    """
+    path = personal_file()
     if not path.exists():
-        return None
+        return {}
     try:
-        return parse_config(json.loads(path.read_text()))
+        raw = json.loads(path.read_text())
+        if not isinstance(raw, dict) or set(raw) != {"repositories"}:
+            raise ConfigError('the file must be {"repositories": {"<path>": {...}}}.')
+        if not isinstance(raw["repositories"], dict):
+            raise ConfigError("`repositories` must be an object.")
+        found: dict[Path, tuple[str, object]] = {}
+        for key, section in raw["repositories"].items():
+            named = Path(key).expanduser()
+            if not named.is_absolute():
+                raise ConfigError(f"`{key}` must be an absolute path or start with `~`.")
+            found[named.resolve()] = (key, section)
+        return found
     except (OSError, ValueError, ConfigError) as error:
         raise ConfigError(f"{path} cannot be used: {error}") from error
 
 
+def load_config(root: Path) -> Config | None:
+    """The rules the personal file declares for `root`, or None when it declares none."""
+    found = sections().get(root.resolve())
+    if found is None:
+        return None
+    key, section = found
+    try:
+        return parse_config(section, f"repositories[{key!r}]")
+    except ConfigError as error:
+        raise ConfigError(f"{personal_file()} cannot be used: {error}") from error
+
+
 @cache
-def toplevel(directory: Path) -> Path | None:
-    """The root of the repository holding `directory`, or None outside one."""
+def git_path(directory: Path, *arguments: str) -> Path | None:
     result = subprocess.run(
-        ["git", "-C", str(directory), "rev-parse", "--show-toplevel"],
+        ["git", "-C", str(directory), "rev-parse", "--path-format=absolute", *arguments],
         capture_output=True,
         text=True,
     )
     return Path(result.stdout.strip()) if result.returncode == 0 else None
 
 
+def toplevel(directory: Path) -> Path | None:
+    """The root of the repository holding `directory`, or None outside one."""
+    return git_path(directory, "--show-toplevel")
+
+
+def main_checkout(directory: Path) -> Path | None:
+    """The repository's main checkout, which a linked worktree's section is written under."""
+    common = git_path(directory, "--git-common-dir")
+    return common.parent if common is not None and common.name == ".git" else None
+
+
 def project_at(directory: Path | None) -> Project | None:
-    """The repository holding `directory`, when it declares rules."""
+    """The repository holding `directory`, when the personal file has a section for it.
+
+    A linked worktree follows its main checkout's section, so a `git worktree add`
+    elsewhere on disk is not a way out of the rules.
+    """
     root = None if directory is None else toplevel(directory)
-    config = None if root is None else load_config(root)
-    return None if root is None or config is None else Project(root, config)
+    if root is None:
+        return None
+    for declared in dict.fromkeys(filter(None, [root, main_checkout(root)])):
+        config = load_config(declared)
+        if config is not None:
+            return Project(root, config, declared.resolve())
+    return None
