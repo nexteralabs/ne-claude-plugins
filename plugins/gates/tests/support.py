@@ -15,6 +15,11 @@ from pathlib import Path
 
 PLUGIN_ROOT = Path(__file__).resolve().parents[1]
 GATE_SCRIPT = PLUGIN_ROOT / "gate.py"
+
+# Every test, and every gate.py it runs, reads this personal file, never the real one,
+# and keeps its state beside it. Removed when the interpreter exits.
+_PERSONAL = tempfile.TemporaryDirectory()
+os.environ["GATES_CONFIG"] = str(Path(_PERSONAL.name).resolve() / "gates.json")
 PRETOOLUSE = [sys.executable, str(GATE_SCRIPT), "pretooluse"]
 
 # Assembled rather than written out, so this file never itself carries a line
@@ -35,10 +40,11 @@ TEST_RULES: dict[str, object] = {
 
 
 def declare_rules(directory: Path, rules: dict[str, object] | None = None) -> Path:
-    """Write `rules` (TEST_RULES by default) as the repository's gates.json."""
-    path = directory / ".claude" / "workflow" / "gates.json"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(TEST_RULES if rules is None else rules))
+    """Write `rules` (TEST_RULES by default) as `directory`'s section of the personal file."""
+    path = Path(os.environ["GATES_CONFIG"])
+    personal = json.loads(path.read_text()) if path.exists() else {"repositories": {}}
+    personal["repositories"][str(directory)] = TEST_RULES if rules is None else rules
+    path.write_text(json.dumps(personal))
     return path
 
 
@@ -129,13 +135,12 @@ def stale_main_clones(root: Path) -> tuple[Path, Path]:
     publisher = root / "publisher"
     git(None, "clone", "-q", str(origin), str(publisher))
     git(publisher, "checkout", "-q", "-b", "main")
-    declare_rules(publisher)
-    git(publisher, "add", ".claude")
     commit_file(publisher, "first")
     git(publisher, "push", "-q", "origin", "main")
 
     developer = root / "developer"
     git(None, "clone", "-q", str(origin), str(developer))
+    declare_rules(developer)
 
     # Merged elsewhere since the clone: the developer's main no longer matches.
     commit_file(publisher, "second")
@@ -143,6 +148,7 @@ def stale_main_clones(root: Path) -> tuple[Path, Path]:
 
     fresh = root / "fresh"
     git(None, "clone", "-q", str(origin), str(fresh))
+    declare_rules(fresh)
     return developer, fresh
 
 

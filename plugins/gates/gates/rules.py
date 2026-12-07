@@ -1,9 +1,9 @@
-"""Every rule a repository can turn on, explained: what an install shows before it asks."""
+"""Every rule a person can turn on for a repository, explained before they choose."""
 
 from pathlib import Path
 
 from . import branches, checklist, commits, e2e, push
-from .config import CONFIG_FILE, Config, Rule, project_at
+from .config import Config, Rule, personal_file, project_at
 
 ALL_RULES: list[Rule] = [
     *commits.RULES,
@@ -30,9 +30,9 @@ def cmd_rules(_argv: list[str]) -> int:
     project = project_at(Path.cwd())
     config = None if project is None else project.config
     where = (
-        f"No {CONFIG_FILE} here: nothing is checked in this repository."
+        f"No section for this repository in {personal_file()}: nothing is checked here."
         if project is None
-        else f"Rules turned on by {project.root / CONFIG_FILE}:"
+        else f"Rules turned on for {project.declared} by {personal_file()}:"
     )
     print(where + "\n")
     print("\n\n".join(describe(rule, config) for rule in ALL_RULES))

@@ -165,6 +165,8 @@ class Push(unittest.TestCase):
 
     def test_a_passing_push_spares_the_git_hook(self) -> None:
         self.assertIsNone(self.refusal("git push"))
+        self.assertTrue((self.project.state / push.RECEIPT_NAME).exists())
+        self.assertFalse((self.root / ".claude").exists(), "nothing written in the repository")
 
         # The git hook then skips, even with checks that would fail.
         self.checks(FAILING)

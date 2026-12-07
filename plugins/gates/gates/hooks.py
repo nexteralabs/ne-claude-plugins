@@ -139,7 +139,7 @@ def cmd_pretooluse(_argv: list[str]) -> int:
 
     Each command on the line is judged by the rules of the repository it runs
     in: the session's directory, then every `cd` and `git -C` before it. A
-    repository without `.claude/workflow/gates.json` declares no rules.
+    repository without a section in the personal file is not checked.
     """
     try:
         payload = json.load(sys.stdin)

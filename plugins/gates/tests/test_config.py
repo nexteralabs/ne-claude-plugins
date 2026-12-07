@@ -1,6 +1,9 @@
+import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from gates.config import Config, ConfigError, load_config, parse_config, project_at
 from gates.rules import ALL_RULES
@@ -58,9 +61,10 @@ class Repositories(unittest.TestCase):
         self.assertEqual(project.root if project else None, self.repo)
 
     def test_a_file_that_is_not_json_is_named(self) -> None:
-        path = declare_rules(self.repo)
+        path = self.repo / "broken.json"
         path.write_text("{ not json")
-        with self.assertRaises(ConfigError) as caught:
+        isolated = mock.patch.dict(os.environ, {"GATES_CONFIG": str(path)})
+        with isolated, self.assertRaises(ConfigError) as caught:
             load_config(self.repo)
         self.assertIn(str(path), str(caught.exception))
 
@@ -77,3 +81,76 @@ class Repositories(unittest.TestCase):
         self.assertIn("[on]  max_file_kb", listing)
         self.assertIn("[off] protected_branch", listing)
         self.assertIn("ALLOW_LARGE_FILE=1", listing)
+
+
+class PersonalFile(unittest.TestCase):
+    """The rules live in each person's own file, one section per repository."""
+
+    def setUp(self) -> None:
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.home = Path(directory.name).resolve()
+        self.repo = self.home / "app"
+        git(None, "init", "-q", str(self.repo))
+        self.file = self.home / "gates.json"
+        patcher = mock.patch.dict(
+            os.environ, {"GATES_CONFIG": str(self.file), "HOME": str(self.home)}
+        )
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def write(self, repositories: object) -> None:
+        self.file.write_text(json.dumps({"repositories": repositories}))
+
+    def test_no_file_checks_nothing(self) -> None:
+        self.assertIsNone(project_at(self.repo))
+
+    def test_a_section_applies_to_its_repository_only(self) -> None:
+        other = self.home / "other"
+        git(None, "init", "-q", str(other))
+        self.write({str(self.repo): {"protected_branch": "main"}})
+        project = project_at(self.repo)
+        self.assertEqual(project.config.protected_branch if project else None, "main")
+        self.assertIsNone(project_at(other))
+
+    def test_a_path_under_home_can_start_with_a_tilde(self) -> None:
+        self.write({"~/app": {"protected_branch": "main"}})
+        self.assertIsNotNone(project_at(self.repo))
+
+    def test_a_relative_path_is_refused(self) -> None:
+        self.write({"app": {"protected_branch": "main"}})
+        with self.assertRaises(ConfigError) as caught:
+            project_at(self.repo)
+        self.assertIn("absolute", str(caught.exception))
+
+    def test_a_file_without_the_repositories_object_is_refused(self) -> None:
+        self.file.write_text(json.dumps({str(self.repo): {}}))
+        with self.assertRaises(ConfigError) as caught:
+            project_at(self.repo)
+        self.assertIn(str(self.file), str(caught.exception))
+
+    def test_a_broken_section_refuses_only_where_it_applies(self) -> None:
+        other = self.home / "other"
+        git(None, "init", "-q", str(other))
+        self.write({str(self.repo): {"max_file_kbs": 1}, str(other): {"protected_branch": "main"}})
+        with self.assertRaises(ConfigError) as caught:
+            project_at(self.repo)
+        self.assertIn("max_file_kbs", str(caught.exception))
+        self.assertIsNotNone(project_at(other))
+
+    def test_a_linked_worktree_follows_its_main_checkout(self) -> None:
+        (self.repo / "first").write_text("first")
+        git(self.repo, "add", "first")
+        git(self.repo, "commit", "-q", "-m", "init")
+        worktree = self.home / "elsewhere"
+        git(self.repo, "worktree", "add", "-q", "-b", "feat/x", str(worktree))
+        self.write({str(self.repo): {"protected_branch": "main"}})
+        project = project_at(worktree)
+        self.assertEqual(project.root if project else None, worktree)
+
+    def test_state_lives_beside_the_file_not_in_the_repository(self) -> None:
+        self.write({str(self.repo): {"protected_branch": "main"}})
+        project = project_at(self.repo)
+        self.assertIsNotNone(project)
+        self.assertTrue(project.state.is_relative_to(self.home / "gates" / "state"))
+        self.assertFalse(project.state.is_relative_to(self.repo))
