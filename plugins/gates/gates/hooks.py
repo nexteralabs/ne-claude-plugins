@@ -19,7 +19,7 @@ from .commits import (
     pull_request_calls,
 )
 from .common import GATE_COMMAND, current_branch, deny
-from .config import project_at
+from .config import personal_file, project_at
 from .e2e import e2e_problems
 from .push import push_refusal
 from .shell import git_call, hatches, located_commands
@@ -134,6 +134,21 @@ REFUSALS = (
 )
 
 
+def unreadable_payload() -> int:
+    """Without the command there is nothing to judge: refuse only where rules were asked for.
+
+    The hook runs in the session's directory, so that is the repository asked about.
+    """
+    if project_at(Path.cwd()) is None:
+        return 0
+    return deny(
+        "gates could not read what Claude Code sent this hook, so this command was not "
+        "checked. Retry it, or disable the gates plugin for this project "
+        "(/plugin, or remove this repository's section from "
+        f"{personal_file()})."
+    )
+
+
 def cmd_pretooluse(_argv: list[str]) -> int:
     """Refuse a Bash command before it runs, when it breaks one of REFUSALS.
 
@@ -144,18 +159,11 @@ def cmd_pretooluse(_argv: list[str]) -> int:
     try:
         payload = json.load(sys.stdin)
     except ValueError:
-        # A crash would let the command run unchecked: say so rather than fail open.
-        print(
-            json.dumps(
-                {
-                    "systemMessage": "workflow gate: the hook payload could not be "
-                    "read, so the commit and PR rules were NOT checked for this command"
-                }
-            )
-        )
-        return 0
+        payload = None
+    if not isinstance(payload, dict) or not isinstance(payload.get("tool_input"), dict):
+        return unreadable_payload()
 
-    command = payload.get("tool_input", {}).get("command", "")
+    command = payload["tool_input"].get("command", "")
     start = Path(payload.get("cwd") or Path.cwd())
     for refusal in REFUSALS:
         reason = refusal(command, start)
