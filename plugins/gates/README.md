@@ -56,7 +56,7 @@ To list every rule with an example, and whether it is on for the current reposit
 
 A `PreToolUse` hook on `Bash` reads each command before it runs. It runs through [uv](https://docs.astral.sh/uv/) (`uv run --python '>=3.10'`), since macOS ships Python 3.9. Without uv the hook fails and Claude Code runs the command unchecked: the gates are off, nothing is blocked.
 
-If they cannot read what Claude Code sends them, they refuse the command where you have a section. If they crash, they refuse every command: `ALLOW_BROKEN_GATE=1 <command>` runs one unchecked, and disabling the plugin turns them off.
+If they cannot read what Claude Code sends them, or if they crash, they refuse the command where you have a section and let it through elsewhere. `ALLOW_BROKEN_GATE=1 <command>` runs one unchecked; disabling the plugin for the project turns them off.
 
 Push receipts and checklists are kept in `~/.claude/gates/state/`, never in the repository.
 
