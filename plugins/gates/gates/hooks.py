@@ -1,16 +1,13 @@
-"""The Claude Code hooks: where the gates are called from, for the repository each
-command or file belongs to."""
+"""The Claude Code hook: where the gates are called from, for the repository each
+command belongs to."""
 
 import json
 import shlex
-import subprocess
 import sys
-from fnmatch import fnmatchcase
 from pathlib import Path
 
 from .branches import stale_base_problem
 from .checklist import checklist_problems
-from .comments import comment_problems
 from .commits import (
     ROBOT_FOOTER_PATTERN,
     attribution_refusal,
@@ -21,80 +18,14 @@ from .commits import (
     main_commit_refusal,
     pull_request_calls,
 )
-from .common import GATE_COMMAND, current_branch, deny, in_service, is_generated, running_services
-from .config import Formatter, Project, Rule, project_at
+from .common import GATE_COMMAND, current_branch, deny
+from .config import project_at
 from .e2e import e2e_problems
 from .push import push_refusal
 from .shell import git_call, hatches, located_commands
-from .sizes import size_problems
 
 # What a `cd` the hook cannot follow must not hide: anything that writes history or opens a PR.
 GATED_GIT = {"commit", "push", "switch", "checkout", "branch", "worktree"}
-
-RULES = [
-    Rule(
-        "format_on_edit",
-        "Nothing is refused: each file Claude writes is formatted and linted by these "
-        "commands, and what they cannot fix is fed back to Claude.",
-        "Claude writes backend/x.py  -> ruff --fix and ruff format run on it",
-    ),
-]
-
-
-def formatter_command(formatter: Formatter, relative: str) -> list[str]:
-    run = tuple(part.replace("{path}", relative) for part in formatter.run)
-    return in_service(formatter.service, run)
-
-
-def format_and_lint(project: Project, relative: str) -> list[str]:
-    """Run the repository's formatters on one file; what they could not fix, as problems."""
-    formatters = [
-        formatter
-        for formatter in project.config.format_on_edit
-        if any(fnmatchcase(relative, pattern) for pattern in formatter.files)
-        and not is_generated(relative, project.config)
-    ]
-    services = {formatter.service for formatter in formatters if formatter.service}
-    down = services - running_services(project.root) if services else set()
-    if down:
-        print(f"{', '.join(sorted(down))} not running: some formatters skipped.", file=sys.stderr)
-
-    problems: list[str] = []
-    for formatter in formatters:
-        if formatter.service in down:
-            continue
-        command = formatter_command(formatter, relative)
-        result = subprocess.run(command, cwd=project.root, capture_output=True, text=True)
-        if result.returncode != 0:
-            label = " ".join(formatter.run).replace("{path}", relative)
-            problems.append(f"`{label}`:\n{result.stdout}{result.stderr}".strip())
-    return problems
-
-
-def cmd_posttooluse(_argv: list[str]) -> int:
-    """Format and lint a file the moment Claude Code writes it, by its repository's rules.
-
-    A formatter whose service is down is skipped with a note rather than
-    blocking the edit. Findings that cannot be auto-fixed exit 2, which Claude
-    Code feeds back to the model.
-    """
-    try:
-        payload = json.load(sys.stdin)
-        file_path = Path(payload["tool_input"]["file_path"]).resolve()
-    except (ValueError, KeyError, TypeError):
-        return 0
-    project = project_at(file_path.parent) if file_path.parent.is_dir() else None
-    if project is None or not file_path.is_relative_to(project.root):
-        return 0  # no rules declared, or a file outside any repository
-
-    relative = file_path.relative_to(project.root).as_posix()
-    problems = format_and_lint(project, relative)
-    problems += comment_problems(project, [relative])
-    problems += size_problems(project, [relative])
-    if problems:
-        print("\n\n".join(problems), file=sys.stderr)
-        return 2
-    return 0
 
 
 def title_in(command: str) -> str | None:

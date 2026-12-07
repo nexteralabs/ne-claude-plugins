@@ -5,7 +5,7 @@ Advisory text loses to whatever else is in context at that moment; a non-zero
 exit code does not. So the rules live in `gates/`, one module per concern, and
 this file is the command line the places that can refuse call:
 
-  - the `PreToolUse` and `PostToolUse` hooks in `.claude/settings.json`
+  - the Claude Code `PreToolUse` hook, before each Bash command
   - git hooks, where a repository wires them in
 
 Which rules apply is each repository's choice, in its own
@@ -47,26 +47,21 @@ BROKEN_GATE_HATCH = re.compile(
 def load_commands() -> dict[str, Callable[[list[str]], int]]:
     """The gates, imported here so that one which no longer imports can still refuse."""
     from gates.checklist import cmd_checklist
-    from gates.comments import cmd_comments
     from gates.commits import cmd_branch_guard, cmd_commit_msg, cmd_staged_content
     from gates.e2e import cmd_e2e_receipt
-    from gates.hooks import cmd_posttooluse, cmd_pretooluse
+    from gates.hooks import cmd_pretooluse
     from gates.push import cmd_pre_push
     from gates.rules import cmd_rules
-    from gates.sizes import cmd_sizes
 
     return {
         "commit-msg": cmd_commit_msg,
         "branch-guard": cmd_branch_guard,
         "staged-content": cmd_staged_content,
         "checklist": cmd_checklist,
-        "comments": cmd_comments,
-        "sizes": cmd_sizes,
         "pre-push": cmd_pre_push,
         "e2e-receipt": cmd_e2e_receipt,
         "rules": cmd_rules,
         "pretooluse": cmd_pretooluse,
-        "posttooluse": cmd_posttooluse,
     }
 
 
@@ -125,7 +120,7 @@ def main() -> int:
         if not is_config_error(error):
             raise
         print(error, file=sys.stderr)
-        return 2  # refuses in a git hook, and reaches Claude from PostToolUse
+        return 2  # refuses in a git hook
 
 
 if __name__ == "__main__":

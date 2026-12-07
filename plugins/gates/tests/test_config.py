@@ -36,7 +36,7 @@ class Rules(unittest.TestCase):
 
     def test_every_key_has_its_explanation(self) -> None:
         explained = {rule.key for rule in ALL_RULES}
-        settings = {"conventions", "generated", "protected_branch"}
+        settings = {"conventions", "protected_branch"}
         self.assertEqual(set(Config._fields) - explained - settings, set())
 
 

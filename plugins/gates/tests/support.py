@@ -31,9 +31,6 @@ TEST_RULES: dict[str, object] = {
     "conventions": "The conventions are in the `ship` skill.",
     "forbid_attribution": True,
     "max_file_kb": 512,
-    "comment_block_lines": 3,
-    "python_file_lines": 1000,
-    "generated": ["frontend/src/types/api/"],
 }
 
 

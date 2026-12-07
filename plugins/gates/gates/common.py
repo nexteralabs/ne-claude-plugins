@@ -5,8 +5,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-from .config import Config
-
 # An invocation, not a mention: a command that only quotes the words is not one.
 # The assignment prefix is what lets `ALLOW_MAIN_COMMIT=1 git commit` be seen.
 INVOCATION = r"(?:^|[;&|]\s*|\n\s*)(?:[A-Za-z_]\w*=(?:\"[^\"]*\"|'[^']*'|\S*)\s+)*"
@@ -55,10 +53,6 @@ def report(problems: list[str], header: str) -> int:
     return 1
 
 
-def is_generated(path: str, config: Config) -> bool:
-    return path.startswith(config.generated)
-
-
 def running_services(root: Path) -> set[str]:
     """Compose services that are up, or an empty set when docker cannot say."""
     try:
@@ -91,20 +85,3 @@ def deny(reason: str) -> int:
         )
     )
     return 0
-
-
-def repository_paths(argv: list[str], root: Path) -> tuple[list[str], list[str]]:
-    """The named files as repository-relative paths, or every tracked file when none
-    is named; and a problem for each name that is not a file in the repository."""
-    problems: list[str] = []
-    paths: list[str] = []
-    for argument in argv:
-        absolute = Path(argument).resolve()
-        if absolute.is_file() and absolute.is_relative_to(root):
-            paths.append(absolute.relative_to(root).as_posix())
-        else:
-            problems.append(f"`{argument}` is not a file in this repository.")
-    if not argv:
-        tracked = subprocess.run(["git", "ls-files"], capture_output=True, text=True, cwd=root)
-        paths = tracked.stdout.splitlines()
-    return paths, problems

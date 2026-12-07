@@ -29,14 +29,6 @@ class Check(NamedTuple):
     if_service_down: str = "refuse"
 
 
-class Formatter(NamedTuple):
-    """A command run on each written file matching `files`; `{path}` is its repo path."""
-
-    files: tuple[str, ...]
-    run: tuple[str, ...]
-    service: str | None = None
-
-
 class Step(NamedTuple):
     name: str
     description: str
@@ -62,10 +54,6 @@ class Config(NamedTuple):
     push_checks: tuple[Check, ...] = ()
     checklist: tuple[Step, ...] = ()
     e2e: E2E | None = None
-    format_on_edit: tuple[Formatter, ...] = ()
-    comment_block_lines: int | None = None
-    python_file_lines: int | None = None
-    generated: tuple[str, ...] = ()
 
 
 class Rule(NamedTuple):
@@ -157,7 +145,6 @@ CHECK = record(
         "if_service_down": one_of("refuse", "skip"),
     },
 )
-FORMATTER = record(Formatter, {"files": listing(text), "run": listing(text), "service": text})
 STEP = record(Step, {"name": text, "description": text})
 E2E_RUN = record(E2E, {"covers": listing(text), "run": text, "stack": text})
 
@@ -173,10 +160,6 @@ CONFIG = record(
         "push_checks": listing(CHECK),
         "checklist": listing(STEP),
         "e2e": E2E_RUN,
-        "format_on_edit": listing(FORMATTER),
-        "comment_block_lines": count,
-        "python_file_lines": count,
-        "generated": listing(text),
     },
 )
 

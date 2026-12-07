@@ -47,7 +47,7 @@ class BrokenGates(unittest.TestCase):
         )
 
     def break_import(self) -> None:
-        self.break_copy("sizes.py", "\ndef size_problems", "\nundefined_name\n\ndef size_problems")
+        self.break_copy("e2e.py", "\ndef e2e_problems", "\nundefined_name\n\ndef e2e_problems")
 
     def test_gates_that_no_longer_import_deny_every_command(self) -> None:
         self.break_import()

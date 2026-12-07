@@ -118,40 +118,6 @@ class TargetRepository(unittest.TestCase):
         self.assertIn("You are on `main`", run_gate("pretooluse", stdin=payload).stdout)
 
 
-class PostToolUse(unittest.TestCase):
-    def setUp(self) -> None:
-        directory = tempfile.TemporaryDirectory()
-        self.addCleanup(directory.cleanup)
-        self.repo = Path(directory.name).resolve()
-        git(None, "init", "-q", str(self.repo))
-
-    def write(self, name: str, lines: int) -> int:
-        path = self.repo / name
-        path.write_text("value = 1\n" * lines)
-        payload = json.dumps({"tool_input": {"file_path": str(path)}})
-        self.result = run_gate("posttooluse", stdin=payload)
-        return self.result.returncode
-
-    def test_a_python_file_over_the_limit_is_fed_back(self) -> None:
-        declare_rules(self.repo)
-        self.assertEqual(self.write("long.py", 1001), 2)
-        self.assertIn("over the 1000-line limit", self.result.stderr)
-
-    def test_a_repository_without_rules_is_left_alone(self) -> None:
-        self.assertEqual(self.write("long.py", 1001), 0)
-
-    def test_formatters_run_on_the_files_they_match(self) -> None:
-        rules = {"format_on_edit": [{"files": ["*.py"], "run": ["false", "{path}"]}]}
-        declare_rules(self.repo, rules)
-        self.assertEqual(self.write("x.py", 1), 2)
-        self.assertIn("`false x.py`", self.result.stderr)
-        self.assertEqual(self.write("x.md", 1), 0)
-
-    def test_a_file_outside_any_repository_is_left_alone(self) -> None:
-        payload = json.dumps({"tool_input": {"file_path": "/nonexistent/x.py"}})
-        self.assertEqual(run_gate("posttooluse", stdin=payload).returncode, 0)
-
-
 class Push(unittest.TestCase):
     """The push checks with no container: a stack that is up, a receipt in a temp dir."""
 
