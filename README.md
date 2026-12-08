@@ -107,6 +107,7 @@ Developed and maintained by [Nextera Labs](https://github.com/nexteralabs).
 | [**drawio**](plugins/drawio/) | skill | Create and edit draw.io diagrams: flowcharts, architecture, sequence diagrams, and more |
 | [**code-audit**](plugins/code-audit/) | skill, agents | Multi-agent code review with parallel security and logic analysis |
 | [**secret-guard**](plugins/secret-guard/) | hooks | Pre-commit guard — scans staged files for leaked secrets before committing |
+| [**gates**](plugins/gates/) | hooks | Opt-in workflow checks — refuses commits, pushes and PRs that break the rules you turn on per repository |
 | [**obsidian-vault**](plugins/obsidian-vault/) | mcp | Read and write notes in your Obsidian vault from Claude Code |
 | [**discord-notify**](plugins/discord-notify/) | mcp, commands | Send messages to Discord channels via bot API with guided setup |
 
@@ -134,6 +135,14 @@ Pre-commit hook that scans `git diff --cached` for API keys, tokens, passwords, 
 
 ```
 /plugin install secret-guard@ne-claude-plugins
+```
+
+### gates
+
+A second check for what Claude keeps getting wrong in commits and PRs: a commit on `main`, a title that is not a Conventional Commit, a `Co-Authored-By` line, a push with failing tests. Nothing is checked until you turn rules on for a repository in your own `~/.claude/gates.json`; see its [README](plugins/gates/). Needs [uv](https://docs.astral.sh/uv/).
+
+```
+/plugin install gates@ne-claude-plugins
 ```
 
 ### obsidian-vault

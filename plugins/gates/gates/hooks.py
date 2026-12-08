@@ -160,10 +160,11 @@ def cmd_pretooluse(_argv: list[str]) -> int:
         payload = json.load(sys.stdin)
     except ValueError:
         payload = None
-    if not isinstance(payload, dict) or not isinstance(payload.get("tool_input"), dict):
+    tool_input = payload.get("tool_input") if isinstance(payload, dict) else None
+    command = tool_input.get("command", "") if isinstance(tool_input, dict) else None
+    if not isinstance(command, str):
         return unreadable_payload()
 
-    command = payload["tool_input"].get("command", "")
     start = Path(payload.get("cwd") or Path.cwd())
     for refusal in REFUSALS:
         reason = refusal(command, start)

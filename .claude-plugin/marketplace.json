@@ -53,6 +53,20 @@
       "category": "devops"
     },
     {
+      "name": "gates",
+      "description": "Opt-in workflow checks — refuses the commits, pushes, branches and PRs that break the rules you turn on per repository",
+      "version": "1.0.0",
+      "author": {
+        "name": "David Bollinger"
+      },
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/nexteralabs/ne-claude-plugins.git",
+        "path": "plugins/gates"
+      },
+      "category": "devops"
+    },
+    {
       "name": "obsidian-vault",
       "description": "MCP server for reading and writing Obsidian vault notes from Claude Code",
       "version": "1.0.0",

@@ -10,8 +10,8 @@ from pathlib import Path
 INVOCATION = r"(?:^|[;&|]\s*|\n\s*)(?:[A-Za-z_]\w*=(?:\"[^\"]*\"|'[^']*'|\S*)\s+)*"
 
 GATE_SCRIPT = Path(__file__).resolve().parents[1] / "gate.py"
-# How to run this gate.py again, whichever repository the message is about.
-GATE_COMMAND = f"{Path(sys.executable).name} {GATE_SCRIPT}"
+# The full interpreter path: the `python3` on PATH may be older than the one uv picked.
+GATE_COMMAND = f"{sys.executable} {GATE_SCRIPT}"
 
 
 def git_in(directory: str | Path | None, *arguments: str) -> list[str]:
