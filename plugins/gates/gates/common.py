@@ -19,15 +19,18 @@ def git_in(directory: str | Path | None, *arguments: str) -> list[str]:
 
 
 def current_branch(root: Path) -> str:
-    """The checked-out branch, or an empty string on a detached HEAD."""
+    """The checked-out branch, or an empty string on a detached HEAD.
+
+    `symbolic-ref` rather than `rev-parse`: it also names the branch of a repository
+    with no commit yet, whose first commit `rev-parse` would let onto main.
+    """
     result = subprocess.run(
-        ["git", "rev-parse", "--abbrev-ref", "HEAD"],
+        ["git", "symbolic-ref", "--short", "-q", "HEAD"],
         capture_output=True,
         text=True,
         cwd=root,
     )
-    branch = result.stdout.strip()
-    return "" if branch == "HEAD" else branch
+    return result.stdout.strip()
 
 
 def files_changed_on_branch(root: Path, base: str) -> list[str]:
