@@ -29,15 +29,14 @@ leave evidence, as the e2e receipt did.
 
 import io
 import json
+import os
 import re
 import sys
 from collections.abc import Callable
 from pathlib import Path
 
 WORKFLOW = Path(__file__).resolve().parent
-SELF_TEST = (
-    f"{Path(sys.executable).name} -m unittest discover -s {WORKFLOW / 'tests'} -t {WORKFLOW}"
-)
+SELF_TEST = f"{sys.executable} -m unittest discover -s {WORKFLOW / 'tests'} -t {WORKFLOW}"
 # In front of a command, as `gates.shell.hatches` reads it: not quoted inside another.
 BROKEN_GATE_HATCH = re.compile(
     r"(?:^|[;&|(]\s*|\n\s*)(?:[A-Za-z_]\w*=\S*\s+)*ALLOW_BROKEN_GATE=1\s"
@@ -70,6 +69,28 @@ def is_config_error(error: Exception) -> bool:
     return type(error).__name__ == "ConfigError"
 
 
+def rules_asked_for(payload: str) -> bool:
+    """Whether the session's repository has a section, so that broken gates refuse only there.
+
+    Without a personal file nobody asked for anything. With one that cannot be read,
+    or a `gates.config` that broke, there is no telling, so it counts as asked.
+    """
+    personal = Path(os.environ.get("GATES_CONFIG") or "~/.claude/gates.json").expanduser()
+    if not personal.exists():
+        return False
+    try:
+        from gates.config import project_at
+
+        try:
+            parsed = json.loads(payload)
+        except ValueError:
+            parsed = None
+        directory = parsed.get("cwd") if isinstance(parsed, dict) else None
+        return project_at(Path(directory if isinstance(directory, str) else Path.cwd())) is not None
+    except Exception:
+        return True
+
+
 def refuse_broken_gates(payload: str, error: Exception) -> int:
     """Deny: an exit 1 is a non-blocking error to Claude Code, which would run the command.
 
@@ -80,7 +101,7 @@ def refuse_broken_gates(payload: str, error: Exception) -> int:
         command = str(json.loads(payload)["tool_input"]["command"])
     except (ValueError, KeyError, TypeError):
         command = ""
-    if BROKEN_GATE_HATCH.search(command + "\n"):
+    if BROKEN_GATE_HATCH.search(command + "\n") or not rules_asked_for(payload):
         return 0
     if is_config_error(error):
         reason = (

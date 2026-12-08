@@ -8,6 +8,7 @@ from gates import push
 from gates.config import Check, Config, Project
 
 from tests.support import (
+    PLUGIN_ROOT,
     TEST_RULES,
     declare_rules,
     denied,
@@ -23,12 +24,43 @@ WITH_TYPECHECK = (*PASSING, Check("typecheck", ("false",)))
 COMMIT = 'git commit -m "fix(x): y"'
 
 
+UNREADABLE = ["not json", "[]", '{"tool_input": "git push"}']
+
+
 class PreToolUse(unittest.TestCase):
-    def test_a_malformed_payload_says_so(self) -> None:
-        """It runs on every Bash call, so failing open in silence would look like working."""
-        result = run_gate("pretooluse", stdin="not json")
-        self.assertEqual(result.returncode, 0)
-        self.assertIn("systemMessage", result.stdout)
+    def setUp(self) -> None:
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.repo = Path(directory.name).resolve()
+        git(None, "init", "-q", str(self.repo))
+
+    def test_an_unreadable_payload_refuses_where_rules_were_asked_for(self) -> None:
+        declare_rules(self.repo)
+        for payload in UNREADABLE:
+            with self.subTest(payload):
+                result = run_gate("pretooluse", stdin=payload, cwd=self.repo)
+                self.assertEqual(result.returncode, 0)
+                verdict = json.loads(result.stdout)["hookSpecificOutput"]
+                self.assertEqual(verdict["permissionDecision"], "deny")
+                self.assertIn("disable the gates plugin", verdict["permissionDecisionReason"])
+
+    def test_an_unreadable_payload_passes_where_no_rules_were_asked_for(self) -> None:
+        for payload in UNREADABLE:
+            with self.subTest(payload):
+                result = run_gate("pretooluse", stdin=payload, cwd=self.repo)
+                self.assertEqual((result.returncode, result.stdout), (0, ""))
+
+
+class PluginHooks(unittest.TestCase):
+    def test_the_bash_hook_runs_pretooluse(self) -> None:
+        declared = json.loads((PLUGIN_ROOT / "hooks" / "hooks.json").read_text())
+        (entry,) = declared["hooks"]["PreToolUse"]
+        (hook,) = entry["hooks"]
+        self.assertEqual(entry["matcher"], "Bash")
+        self.assertTrue(
+            hook["command"].endswith('"${CLAUDE_PLUGIN_ROOT}/gate.py" pretooluse'), hook["command"]
+        )
+        self.assertGreater(hook["timeout"], push.CHECKS_BUDGET_SECONDS)
 
 
 class TargetRepository(unittest.TestCase):
