@@ -8,6 +8,7 @@ from tests.support import (
     FOOTER,
     TRAILER,
     ask,
+    declare_rules,
     denied,
     feature_branch_clone,
     git,
@@ -122,6 +123,15 @@ class MainCommit(ThrowawayRepository):
         for label, command, should_deny in MAIN_CASES:
             with self.subTest(label):
                 self.assertEqual(denied(command, repo), should_deny)
+
+    def test_the_first_commit_of_a_new_repository(self) -> None:
+        """Before any commit, HEAD names a branch that does not exist yet."""
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        repo = Path(directory.name).resolve()
+        git(None, "init", "-q", "-b", "main", str(repo))
+        declare_rules(repo)
+        self.assertTrue(denied(COMMIT, repo))
 
 
 class CommitContent(ThrowawayRepository):

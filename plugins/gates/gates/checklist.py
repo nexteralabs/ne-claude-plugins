@@ -103,11 +103,12 @@ def mark_step(project: Project, branch: str, name: str, marker: str, note: str) 
 def init_checklist(project: Project, branch: str) -> int:
     path = checklist_path(project, branch)
     if path.exists():
-        print(f"Already there: {path.relative_to(project.root)}")
+        print(f"Already there: {path}")
         return 0
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(checklist_template(project, branch))
-    print(f"Created {path.relative_to(project.root)}")
+    # The checklist sits in the personal state directory, outside the repository.
+    print(f"Created {path}")
     return 0
 
 

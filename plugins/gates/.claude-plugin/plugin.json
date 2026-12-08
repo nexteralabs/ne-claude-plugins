@@ -1,6 +1,6 @@
 {
   "name": "gates",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Opt-in workflow checks — refuses the commits, pushes, branches and PRs that break the rules you turn on per repository",
   "author": {
     "name": "David Bollinger"
