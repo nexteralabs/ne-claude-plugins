@@ -1,0 +1,9 @@
+{
+  "name": "clean-architecture",
+  "description": "Architecture-level design: where code belongs, clean interfaces, scale and failure, written as a plan a developer can build from",
+  "version": "1.0.0",
+  "author": {
+    "name": "geomarceau",
+    "email": "georges.marceau@nexteralabs.ca"
+  }
+}

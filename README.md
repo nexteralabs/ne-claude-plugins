@@ -2,7 +2,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/nexteralabs/ne-claude-plugins" alt="License" /></a>
   <a href="https://github.com/nexteralabs/ne-claude-plugins/releases"><img src="https://img.shields.io/github/v/release/nexteralabs/ne-claude-plugins?display_name=tag" alt="Release" /></a>
   <img src="https://img.shields.io/github/last-commit/nexteralabs/ne-claude-plugins" alt="Last Commit" />
-  <img src="https://img.shields.io/badge/plugins-7-brightgreen" alt="Plugins" />
+  <img src="https://img.shields.io/badge/plugins-10-brightgreen" alt="Plugins" />
 </p>
 
 <h1 align="center">NextEra Labs Claude Plugins</h1>
@@ -103,6 +103,7 @@ Developed and maintained by [Nextera Labs](https://github.com/nexteralabs).
 | Plugin | Type | Description |
 |--------|------|-------------|
 | [**codesmith**](plugins/codesmith/) | skill, agents | Dev workflow with spec refinement, TDD, KISS, multi-agent review, ticket to PR |
+| [**clean-architecture**](plugins/clean-architecture/) | skill | Architecture-level design: where code belongs, clean interfaces, scale and failure, as a plan to build from |
 | [**skillforge**](plugins/skillforge/) | skill, agents | Autonomous skill optimizer — parallel execution, blind grading, checkpoint/resume |
 | [**drawio**](plugins/drawio/) | skill | Create and edit draw.io diagrams: flowcharts, architecture, sequence diagrams, and more |
 | [**code-audit**](plugins/code-audit/) | skill, agents | Multi-agent code review with parallel security and logic analysis |
@@ -110,6 +111,14 @@ Developed and maintained by [Nextera Labs](https://github.com/nexteralabs).
 | [**gates**](plugins/gates/) | hooks | Opt-in workflow checks — refuses commits, pushes and PRs that break the rules you turn on per repository |
 | [**obsidian-vault**](plugins/obsidian-vault/) | mcp | Read and write notes in your Obsidian vault from Claude Code |
 | [**discord-notify**](plugins/discord-notify/) | mcp, commands | Send messages to Discord channels via bot API with guided setup |
+
+### clean-architecture
+
+Ask Claude to design a feature or to say where a change belongs. The skill looks for what already does it, shapes the interfaces, checks load, failure and security, and writes a plan a developer can build from. It stops at the design.
+
+```
+/plugin install clean-architecture@ne-claude-plugins
+```
 
 ### skillforge
 
