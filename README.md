@@ -103,6 +103,7 @@ Developed and maintained by [Nextera Labs](https://github.com/nexteralabs).
 | Plugin | Type | Description |
 |--------|------|-------------|
 | [**codesmith**](plugins/codesmith/) | skill, agents | Dev workflow with spec refinement, TDD, KISS, multi-agent review, ticket to PR |
+| [**intake**](plugins/intake/) | skill | Turn a feature idea or change request into a clear, approved spec and a ticket, in its simplest form |
 | [**clean-architecture**](plugins/clean-architecture/) | skill | Architecture-level design: where code belongs, clean interfaces, scale and failure, as a plan to build from |
 | [**skillforge**](plugins/skillforge/) | skill, agents | Autonomous skill optimizer — parallel execution, blind grading, checkpoint/resume |
 | [**drawio**](plugins/drawio/) | skill | Create and edit draw.io diagrams: flowcharts, architecture, sequence diagrams, and more |
@@ -111,6 +112,14 @@ Developed and maintained by [Nextera Labs](https://github.com/nexteralabs).
 | [**gates**](plugins/gates/) | hooks | Opt-in workflow checks — refuses commits, pushes and PRs that break the rules you turn on per repository |
 | [**obsidian-vault**](plugins/obsidian-vault/) | mcp | Read and write notes in your Obsidian vault from Claude Code |
 | [**discord-notify**](plugins/discord-notify/) | mcp, commands | Send messages to Discord channels via bot API with guided setup |
+
+### intake
+
+Tell Claude about a feature you want or a change to an application. The skill challenges the idea, asks what is unclear, looks for the simplest version, and writes a spec with you until you approve it. Then it files the ticket.
+
+```
+/plugin install intake@ne-claude-plugins
+```
 
 ### clean-architecture
 

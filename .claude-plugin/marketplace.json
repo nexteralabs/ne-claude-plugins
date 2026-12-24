@@ -155,6 +155,21 @@
         "path": "plugins/clean-architecture"
       },
       "category": "development"
+    },
+    {
+      "name": "intake",
+      "description": "Turn a feature idea or a change request into a clear spec and a ticket: challenge it, clarify it, keep it simple, get it approved",
+      "version": "1.0.0",
+      "author": {
+        "name": "geomarceau",
+        "email": "georges.marceau@nexteralabs.ca"
+      },
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/nexteralabs/ne-claude-plugins.git",
+        "path": "plugins/intake"
+      },
+      "category": "development"
     }
   ]
 }
