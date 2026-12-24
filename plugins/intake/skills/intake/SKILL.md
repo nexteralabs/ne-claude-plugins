@@ -1,11 +1,11 @@
 ---
 name: intake
-description: Turn a feature idea or a change request into a clear, approved spec and a ticket, by challenging it, clarifying it and finding its simplest form. Use when someone wants a new feature, wants to change how an application behaves, or proposes an improvement. Not for bug reports or questions.
+description: Turn a feature idea or a change request into a clear, approved spec and a ticket, by challenging it, clarifying it and finding its simplest form. Use first, before any plan or code, when someone wants a new feature ("I want...", "it would be nice if..."), wants to change how something works, proposes an improvement or a refactor, or asks how something should be designed. Not for bug reports or questions.
 ---
 
 # Intake
 
-Take a request from idea to a spec that whoever designs or builds it can work from without guessing. The requester may be a person or another agent. You settle **what** is wanted and **why**; how to build it belongs to the design that follows.
+Take a request from idea to a spec that whoever designs or builds it can work from without guessing. The requester may be a person or another agent. You settle **what** is wanted and **why**. **How** to build it is settled here only when the work will be built in this session; otherwise it belongs to the design that follows. Write no code during intake.
 
 ## Keep it simple
 
@@ -30,6 +30,8 @@ A small, clear request goes straight to a spec of a few lines to confirm (step 5
 
 Look before you ask: the application's documentation, what it does today, earlier decisions, and open or past tickets on the same subject. Find the need behind the request: who has the problem, when, and what they do today.
 
+When the work will be built in this session, read the code too: the parts it touches, the patterns they follow, their tests and recent history.
+
 Facts are yours to find. Decisions are the requester's.
 
 ### 2. Challenge
@@ -45,7 +47,7 @@ When you disagree, say so with your reason and what you would do instead. The re
 
 ### 3. Clarify
 
-Ask in rounds. A round holds every open question that does not depend on another unanswered one, numbered, each with the answer you recommend, so the requester can accept them all at once:
+Ask in rounds. A round holds every open question that does not depend on another unanswered one, numbered, each with the answer you recommend. With a tool that offers choices, give each question its own choices, the recommended one first. In plain text:
 
 ```
 Q1 - <title>: <question>
@@ -58,6 +60,8 @@ Wait for the answers, then ask what they opened. Stop when nothing is left that 
 
 When there is a real choice, present two or three options by what the requester gets: what each one does, what it gives, what it costs. Include the simplest one. Recommend one and say why. With a single sensible way, say it and go on.
 
+When the work will be built in this session, do the same for the technical approach: what changes and where, what it gains, what it costs or risks. Follow the patterns the code already has, and prefer the approach that leaves the fewest parts.
+
 ### 5. Write the spec
 
 ```
@@ -68,6 +72,7 @@ Out of scope
 Simplest approach: what is removed, simplified or extended; for anything new, why it is needed
 Done when: results that can be checked, one per line
 Edge cases: the ones to handle, and the ones left aside on purpose
+Technical approach: the one chosen, when it was settled here
 Open points for the design: technical questions found on the way
 ```
 
@@ -78,7 +83,5 @@ Show it, revise it, and show it again until whoever has the decision approves it
 ### 6. File the ticket
 
 Check once more that no open ticket covers it; if one does, update that one. Otherwise create a ticket: a title that says the result, and the approved spec as its description. Give its link. With no ticketing tool, give the spec ready to paste.
-
-Then ask what happens next, with your recommendation: send it to design, send it straight to development when it is small and clear, or keep it in the backlog.
 
 An idea that is dropped gets no ticket. Say in a line or two why, so the requester can come back with something new.
