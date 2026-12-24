@@ -1,7 +1,7 @@
 {
   "name": "intake",
   "description": "Turn a feature idea or a change request into a clear spec and a ticket: challenge it, clarify it, keep it simple, get it approved",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": {
     "name": "geomarceau",
     "email": "georges.marceau@nexteralabs.ca"
