@@ -19,7 +19,7 @@ SECRET_PATTERNS = [
     (r'(?i)(api[_-]?key|apikey)\s*[:=]\s*["\']?[A-Za-z0-9_\-]{20,}', "API key"),
     (r'(?i)(secret|password|passwd|pwd)\s*[:=]\s*["\']?[^\s"\']{8,}', "Secret/password"),
     (r'(?i)(token)\s*[:=]\s*["\']?[A-Za-z0-9_\-\.]{20,}', "Token"),
-    (r'(?i)-----BEGIN\s+(RSA\s+)?PRIVATE\s+KEY-----', "Private key"),
+    (r'(?i)-----BEGIN\s+((RSA|EC|DSA|OPENSSH|ENCRYPTED|PGP)\s+)?PRIVATE\s+KEY(\s+BLOCK)?-----', "Private key"),
     (r'(?i)(aws_access_key_id|aws_secret_access_key)\s*[:=]', "AWS credential"),
     (r'ghp_[A-Za-z0-9]{36}', "GitHub PAT"),
     (r'sk-[A-Za-z0-9]{48}', "OpenAI/Anthropic key"),
