@@ -170,6 +170,20 @@
         "path": "plugins/intake"
       },
       "category": "development"
+    },
+    {
+      "name": "frontend-design",
+      "description": "How a web app screen should look inside the project's own visual system, and a look-and-finish review at 1280 and 390 px once it runs",
+      "version": "1.0.0",
+      "author": {
+        "name": "David Bollinger"
+      },
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/nexteralabs/ne-claude-plugins.git",
+        "path": "plugins/frontend-design"
+      },
+      "category": "development"
     }
   ]
 }
