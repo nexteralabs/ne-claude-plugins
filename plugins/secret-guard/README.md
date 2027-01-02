@@ -4,7 +4,7 @@ Hook-based plugin that scans staged files for leaked secrets before committing.
 
 ## Features
 
-- **Secret scanning on commit** — Scans what a `git commit` would hold for API keys, tokens, passwords, private keys, and cloud credentials
+- **Secret scanning on commit** — Scans what a `git commit` would hold for API keys, tokens, passwords, private keys (RSA, EC, DSA, OpenSSH, encrypted PKCS#8, PGP), and cloud credentials
 
 ## How It Works
 

@@ -49,6 +49,19 @@ class CheckSecretsTest(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertIn("config.py", result.stderr)
 
+    def test_blocks_every_kind_of_private_key(self) -> None:
+        # Split so that this file does not hold the headers it tests.
+        kinds = ["RSA ", "", "OPENSSH ", "EC ", "DSA ", "ENCRYPTED ", "PGP "]
+        for kind in kinds:
+            with self.subTest(kind=kind):
+                block = " BLOCK" if kind == "PGP " else ""
+                header = "-----" + "BEGIN " + kind + "PRIVATE KEY" + block + "-----"
+                self.write("deploy_key", header + "\nMIIEowIBAAKCAQEA\n")
+                git(self.repo, "add", "deploy_key")
+                result = self.run_hook('git commit -m "chore: key"')
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertIn("Private key", result.stderr)
+
     def test_blocks_a_secret_added_on_the_same_line_as_the_commit(self) -> None:
         self.write("config.py", FAKE_KEY)
         result = self.run_hook('git add . && git commit -m "feat: config"')

@@ -2,7 +2,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/nexteralabs/ne-claude-plugins" alt="License" /></a>
   <a href="https://github.com/nexteralabs/ne-claude-plugins/releases"><img src="https://img.shields.io/github/v/release/nexteralabs/ne-claude-plugins?display_name=tag" alt="Release" /></a>
   <img src="https://img.shields.io/github/last-commit/nexteralabs/ne-claude-plugins" alt="Last Commit" />
-  <img src="https://img.shields.io/badge/plugins-10-brightgreen" alt="Plugins" />
+  <img src="https://img.shields.io/badge/plugins-11-brightgreen" alt="Plugins" />
 </p>
 
 <h1 align="center">NextEra Labs Claude Plugins</h1>
@@ -105,6 +105,7 @@ Developed and maintained by [Nextera Labs](https://github.com/nexteralabs).
 | [**codesmith**](plugins/codesmith/) | skill, agents | Dev workflow with spec refinement, TDD, KISS, multi-agent review, ticket to PR |
 | [**intake**](plugins/intake/) | skill | Turn a feature idea or change request into a clear, approved spec and a ticket, in its simplest form |
 | [**clean-architecture**](plugins/clean-architecture/) | skill | Architecture-level design: where code belongs, clean interfaces, scale and failure, as a plan to build from |
+| [**frontend-design**](plugins/frontend-design/) | skill | How a web app screen should look inside the project's visual system, and a look-and-finish review once it runs |
 | [**skillforge**](plugins/skillforge/) | skill, agents | Autonomous skill optimizer — parallel execution, blind grading, checkpoint/resume |
 | [**drawio**](plugins/drawio/) | skill | Create and edit draw.io diagrams: flowcharts, architecture, sequence diagrams, and more |
 | [**code-audit**](plugins/code-audit/) | skill, agents | Multi-agent code review with parallel security and logic analysis |

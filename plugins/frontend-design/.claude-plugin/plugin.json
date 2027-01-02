@@ -1,0 +1,8 @@
+{
+  "name": "frontend-design",
+  "version": "1.0.0",
+  "description": "How a web app screen should look inside the project's own visual system, and a look-and-finish review at 1280 and 390 px once it runs",
+  "author": {
+    "name": "David Bollinger"
+  }
+}
